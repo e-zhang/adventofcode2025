@@ -76,30 +76,37 @@ func main() {
 
 	seen := map[Pair]struct{}{}
 
+	uf := MakeUnionFind(len(junctions))
+
 	rounds := 0
 	for {
 		p := min(dist, seen)
 		connections[p.a][p.b] = true
 		connections[p.b][p.a] = true
+		uf.Union(p.a, p.b)
 		seen[p] = struct{}{}
 
-		circuits := countCircuits(connections, junctions)
-		// fmt.Println(circuits)
+		rounds++
 
-		if test && rounds == 10 || (!test && rounds == 1000) {
-			part1 := len(circuits[0]) * len(circuits[1]) * len(circuits[2])
+		// circuits := countCircuits(connections, junctions)
+		// fmt.Println(circuits)
+		sets := uf.Sets()
+
+		if (test && rounds == 10) || (!test && rounds == 1000) {
+			// part1 := len(circuits[0]) * len(circuits[1]) * len(circuits[2])
+			part1 := sets[0] * sets[1] * sets[2]
 			fmt.Println(part1)
 		}
 
-		if len(circuits) == 1 {
+		// if len(circuits) == 1 {
+		if sets[0] == len(sets) {
 			fmt.Println(p)
 			part2 := junctions[p.a].x * junctions[p.b].x
 			fmt.Println(part2)
 			break
 		}
 
-		fmt.Println(rounds, len(circuits))
-		rounds++
+		// fmt.Println(rounds, len(circuits))
 	}
 
 }
@@ -178,4 +185,49 @@ func min(d [][]float64, seen map[Pair]struct{}) Pair {
 	}
 
 	return p
+}
+
+// Union Find
+
+type UnionFind struct {
+	parents []int
+}
+
+func MakeUnionFind(sz int) UnionFind {
+	parents := make([]int, sz)
+	for i := range parents {
+		parents[i] = i
+	}
+
+	return UnionFind{parents}
+}
+
+func (u *UnionFind) Find(i int) int {
+	if u.parents[i] == i {
+		return i
+	}
+
+	return u.Find(u.parents[i])
+}
+
+func (u *UnionFind) Union(i, j int) {
+	pi := u.Find(i)
+	pj := u.Find(j)
+
+	if pi == pj {
+		return
+	}
+
+	u.parents[pi] = pj
+}
+
+func (u *UnionFind) Sets() []int {
+	sets := make([]int, len(u.parents))
+
+	for i := range u.parents {
+		sets[u.Find(i)] += 1
+	}
+
+	slices.SortFunc(sets, func(a, b int) int { return b - a })
+	return sets
 }
