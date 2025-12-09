@@ -39,6 +39,7 @@ func main() {
 
 	part1(grid)
 	part2(grid)
+	Pascals(grid)
 }
 
 func part1(grid []string) {
@@ -50,7 +51,6 @@ func part1(grid []string) {
 		}
 	}
 
-	fmt.Println(beams)
 	splits := 0
 	for _, row := range grid[1:] {
 		next := []Coord{}
@@ -68,7 +68,7 @@ func part1(grid []string) {
 				next = append(next, n)
 			}
 		}
-		fmt.Println(next)
+		// fmt.Println(next)
 		beams = next
 	}
 
@@ -109,4 +109,40 @@ func Move(pos Coord, grid []string, state map[Coord]int) int {
 	}
 	state[pos] = t
 	return t
+}
+
+func Pascals(grid []string) {
+	beams := make([]int, len(grid[0]))
+	for i, c := range grid[0] {
+		if c == 'S' {
+			beams[i] = 1
+			break
+		}
+	}
+
+	var splits int
+	for _, row := range grid[1:] {
+		for c, b := range beams {
+			if b == 0 {
+				continue
+			}
+
+			if row[c] != '^' {
+				continue
+			}
+
+			splits++
+			beams[c-1] += b
+			beams[c+1] += b
+			beams[c] = 0
+		}
+	}
+
+	fmt.Println(splits)
+
+	var sum int
+	for _, b := range beams {
+		sum += b
+	}
+	fmt.Println(sum)
 }
