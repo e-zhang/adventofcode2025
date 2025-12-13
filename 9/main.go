@@ -40,8 +40,6 @@ func main() {
 	}
 
 	tiles := []Coord{}
-	maxY := 0
-	maxX := 0
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -50,14 +48,6 @@ func main() {
 		x, _ := strconv.Atoi(tokens[0])
 		y, _ := strconv.Atoi(tokens[1])
 		tiles = append(tiles, Coord{x, y})
-
-		if y > maxY {
-			maxY = y
-		}
-
-		if x > maxX {
-			maxX = x
-		}
 	}
 
 	part1 := 0
